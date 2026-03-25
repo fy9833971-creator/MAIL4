@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferdi Dev - Job Mailer v2</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top right, #1e1e2f, #0f0c29);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #00d2ff, #9d50bb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .btn-send {
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .btn-send:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0, 210, 255, 0.5);
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 10px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card">
+        <h1>FERDI DEV MAILER</h1>
+        <p>Kirim 5 Berkas Sekaligus</p>
+        
+        <input type="email" id="hrdEmail" placeholder="Email HRD" value="">
+        <input type="text" id="namaPT" placeholder="Nama Perusahaan (Misal: PT ABC)">
+        
+        <button class="btn-send" onclick="startSending()">KIRIM SEKARANG</button>
+        
+        <div class="status">
+            *Otomatis membuka aplikasi Gmail HP.<br>
+            5 Link PDF akan masuk ke isi email.
+        </div>
+    </div>
+
+<script>
+    const dataDiri = {
+        nama: "Ferdiansyah Hidayatullah",
+        posisi: "Web Developer",
+        wa: "081574656254",
+        // Daftar 5 Link PDF kamu
+        files: [
+            "https://drive.google.com/file/d/1_D9_oiLSLt5YNNuz6phL_SXvKnPZ81Ul/view",
+            "https://drive.google.com/file/d/1_UYKlfAEcA0fcVfRTlq8GdH4YGJ5ZpJH/view",
+            "https://drive.google.com/file/d/1E_YSTv8jyobIKkY3kiaGYj6oFPMdkQFm/view",
+            "https://drive.google.com/file/d/1dBIGguG6iNQhDE-989VlE0657CZJJpZs/view",
+            "https://drive.google.com/file/d/1c6CDFkJK9pmHJnu1eGHY8c4iDTM__FUa/view"
+        ]
+    };
+
+    function startSending() {
+        const emailTujuan = document.getElementById('hrdEmail').value;
+        const ptTujuan = document.getElementById('namaPT').value || "Bapak/Ibu HRD";
+
+        if (!emailTujuan) {
+            alert("Isi email HRD dulu!");
+            return;
+        }
+
+        const subject = encodeURIComponent(`Lamaran Pekerjaan - ${dataDiri.posisi} - ${dataDiri.nama}`);
+        
+        // Menyusun daftar link agar rapi di body email
+        let daftarLink = "";
+        dataDiri.files.forEach((link, index) => {
+            daftarLink += `Link Berkas ${index + 1}: ${link}%0D%0A`;
+        });  
+
+        // Gunakan %0D%0A untuk ganti baris agar rapi di HP
+        const body = encodeURIComponent(
+            `Yth. Tim Rekrutmen ${ptTujuan},\r\n\r\n` +
+            `Perkenalkan, nama saya ${dataDiri.nama}. Saya adalah seorang Web Developer yang memiliki antusiasme tinggi dalam membangun antarmuka web yang modern dan responsif.\r\n\r\n` +
+            `Bersama email ini, saya ingin mengajukan lamaran untuk posisi apa saja saya bisa.\r\n\r\n` +
+            `Sebagai bahan pertimbangan, berikut adalah 5 berkas lampiran saya (CV, Portofolio, & Sertifikat) yang dapat Bapak/Ibu akses melalui Google Drive:\r\n\r\n`
+        ) + daftarLink + encodeURIComponent(
+            `\r\nBesar harapan saya untuk dapat berdiskusi lebih lanjut. Terima kasih atas perhatiannya.\r\n\r\n` +
+            `Hormat saya,\r\n${dataDiri.nama}\r\nWhatsApp: ${dataDiri.wa}`
+        );
+
+        // --- INI SOLUSI KHUSUS HP ---
+        // Dia bakal manggil aplikasi Gmail di HP kamu secara langsung
+        window.location.href = `mailto:${emailTujuan}?subject=${subject}&body=${body}`;
+    }
+</script>
+
+</body>
+</html>
